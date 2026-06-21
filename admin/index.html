@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>License Key Admin Dashboard</title>
+    <style>
+        /* ===== CSS RESET & BASE ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --text-primary: #f0f4ff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --accent-1: #00d4ff;
+            --accent-2: #7b2ff7;
+            --accent-3: #ff6b6b;
+            --accent-4: #51cf66;
+            --accent-5: #fcc419;
+            --gradient-main: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            --gradient-danger: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            --gradient-success: linear-gradient(135deg, #51cf66, #20bf6b);
+            --gradient-warning: linear-gradient(135deg, #fcc419, #f39c12);
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+        /* ===== LOGIN PAGE ===== */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-page::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .login-page::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(123,47,247,0.1) 0%, transparent 70%);
+            bottom: -200px;
+            left: -200px;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .login-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo .icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .login-logo h1 {
+            font-size: 24px;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-logo p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.15);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='rgba(255,255,255,0.5)' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-main);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,212,255,0.3);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(81,207,102,0.3);
+        }
+
+        .btn-warning {
+            background: var(--gradient-warning);
+            color: #1a1a2e;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(252,196,25,0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 8px;
+        }
+
+        /* ===== LAYOUT ===== */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .sidebar-brand .icon {
+            font-size: 32px;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 16px;
+            margin-top: 8px;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-brand small {
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(0,212,255,0.1);
+            color: var(--accent-1);
+        }
+
+        .nav-item .nav-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gradient-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-details .name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-details .role {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,107,107,0.2);
+            color: var(--accent-3);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 30px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .page-header .header-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: var(--transition);
+            animation: fadeInUp 0.5s ease-out both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.1s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+        .stat-card:nth-child(5) { animation-delay: 0.25s; }
+        .stat-card:nth-child(6) { animation-delay: 0.3s; }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .stat-card .stat-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .stat-card.accent-1 { border-left: 3px solid var(--accent-1); }
+        .stat-card.accent-2 { border-left: 3px solid var(--accent-2); }
+        .stat-card.accent-3 { border-left: 3px solid var(--accent-3); }
+        .stat-card.accent-4 { border-left: 3px solid var(--accent-4); }
+        .stat-card.accent-5 { border-left: 3px solid var(--accent-5); }
+        .stat-card.accent-1 .stat-value { color: var(--accent-1); }
+        .stat-card.accent-2 .stat-value { color: var(--accent-2); }
+        .stat-card.accent-3 .stat-value { color: var(--accent-3); }
+        .stat-card.accent-4 .stat-value { color: var(--accent-4); }
+        .stat-card.accent-5 .stat-value { color: var(--accent-5); }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out both;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* ===== BADGES ===== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-success {
+            background: rgba(81,207,102,0.15);
+            color: var(--accent-4);
+        }
+
+        .badge-danger {
+            background: rgba(255,107,107,0.15);
+            color: var(--accent-3);
+        }
+
+        .badge-warning {
+            background: rgba(252,196,25,0.15);
+            color: var(--accent-5);
+        }
+
+        .badge-info {
+            background: rgba(0,212,255,0.15);
+            color: var(--accent-1);
+        }
+
+        .badge-secondary {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+        }
+
+        /* ===== PAGINATION ===== */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 14px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+
+        .pagination button.active {
+            background: var(--gradient-main);
+            color: white;
+            border-color: transparent;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination .info {
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 0 12px;
+        }
+
+        /* ===== SEARCH ===== */
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-box input {
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            min-width: 250px;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.15);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: scale(0.9) translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: rgba(255,107,107,0.2);
+            color: var(--accent-3);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* ===== MESSAGE / ALERTS ===== */
+        .message {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .message-success {
+            background: rgba(81,207,102,0.1);
+            border: 1px solid rgba(81,207,102,0.3);
+            color: var(--accent-4);
+        }
+
+        .message-error {
+            background: rgba(255,107,107,0.1);
+            border: 1px solid rgba(255,107,107,0.3);
+            color: var(--accent-3);
+        }
+
+        .message-info {
+            background: rgba(0,212,255,0.1);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: var(--accent-1);
+        }
+
+        /* ===== KEY DISPLAY ===== */
+        .key-display {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            text-align: center;
+            color: var(--accent-1);
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+
+        /* ===== LOADING ===== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--glass-border);
+            border-top-color: var(--accent-1);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            animation: toastIn 0.3s ease-out;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            max-width: 360px;
+        }
+
+        .toast-success {
+            background: rgba(81,207,102,0.2);
+            color: var(--accent-4);
+            border-color: rgba(81,207,102,0.3);
+        }
+
+        .toast-error {
+            background: rgba(255,107,107,0.2);
+            color: var(--accent-3);
+            border-color: rgba(255,107,107,0.3);
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== HIDDEN ===== */
+        .hidden { display: none !important; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .page-header h1 {
+                font-size: 22px;
+            }
+
+            .table-wrapper {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px 10px;
+            }
+
+            .search-box input {
+                min-width: 150px;
+            }
+
+            .mobile-toggle {
+                display: flex !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 99;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== MOBILE TOGGLE ===== -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">&#9776;</button>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== LOGIN PAGE ===== -->
+    <div class="login-page" id="loginPage">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-logo">
+                    <span class="icon">&#128274;</span>
+                    <h1>License Key Admin</h1>
+                    <p>Hệ thống quản lý License Key</p>
+                </div>
+                <div id="loginMessage"></div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Tài khoản</label>
+                        <input type="text" class="form-input" id="loginUsername" placeholder="Nhập tài khoản admin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Nhập mật khẩu" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="loginBtn">
+                        &#128273; Đăng nhập
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== APP LAYOUT ===== -->
+    <div class="app-layout hidden" id="appLayout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="icon">&#128274;</div>
+                <h2>License Admin</h2>
+                <small>Quản lý License Key</small>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" onclick="navigateTo('dashboard')">
+                    <span class="nav-icon">&#128202;</span>
+                    Dashboard
+                </div>
+                <div class="nav-item" onclick="navigateTo('keys')">
+                    <span class="nav-icon">&#128273;</span>
+                    License Keys
+                </div>
+                <div class="nav-item" onclick="navigateTo('devices')">
+                    <span class="nav-icon">&#128187;</span>
+                    Devices
+                </div>
+                <div class="nav-item" onclick="navigateTo('logs')">
+                    <span class="nav-icon">&#128196;</span>
+                    Logs
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="name" id="sidebarUsername">Admin</div>
+                        <div class="role">Administrator</div>
+                    </div>
+                    <button class="logout-btn" onclick="handleLogout()" title="Đăng xuất">&#128682;</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="mainContent">
+            <!-- Các page sẽ được render bằng JS -->
+        </main>
+    </div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+            <div class="modal-footer" id="modalFooter">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CẤU HÌNH =====
+        // Tự động lấy địa chỉ server. Nếu mở file trực tiếp (file://), 
+        // thêm ?server=http://IP:PORT vào URL để chỉ định server.
+        const API_BASE = (() => {
+            if (window.location.protocol === 'file:') {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('server') || 'http://localhost:3000';
+            }
+            return '';
+        })();
+
+        // ===== STATE =====
+        let adminToken = localStorage.getItem('adminToken') || '';
+        let currentPage = 'dashboard';
+        let currentData = {};
+
+        // ===== TOAST =====
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ===== API CALLS =====
+        function apiUrl(path) {
+            return API_BASE + path;
+        }
+
+        async function apiCall(url, options = {}) {
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(adminToken ? { 'Authorization': `Bearer ${adminToken}` } : {}),
+                ...options.headers
+            };
+
+            try {
+                const res = await fetch(url, {
+                    ...options,
+                    headers
+                });
+
+                const data = await res.json();
+
+                if (!res.ok && !data.success) {
+                    throw new Error(data.message || 'API Error');
+                }
+
+                return data;
+            } catch (err) {
+                if (err.message.includes('401') || err.message.includes('403')) {
+                    handleLogout();
+                    throw new Error('Session expired. Please login again.');
+                }
+                throw err;
+            }
+        }
+
+        // ===== AUTH =====
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            const msgContainer = document.getElementById('loginMessage');
+
+            btn.disabled = true;
+            btn.textContent = '&#128260; Đang đăng nhập...';
+            msgContainer.innerHTML = '';
+
+            try {
+                const res = await apiCall(apiUrl('/api/admin/login'), {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (res.success) {
+                    adminToken = res.token;
+                    localStorage.setItem('adminToken', res.token);
+                    document.getElementById('sidebarUsername').textContent = res.username || 'Admin';
+                    showLogin();
+                } else {
+                    msgContainer.innerHTML = `<div class="message message-error">${res.message}</div>`;
+                }
+            } catch (err) {
+                msgContainer.innerHTML = `<div class="message message-error">${err.message}</div>`;
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '&#128273; Đăng nhập';
+        }
+
+        function handleLogout() {
+            adminToken = '';
+            localStorage.removeItem('adminToken');
+            document.getElementById('appLayout').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('appLayout').classList.remove('hidden');
+            navigateTo('dashboard');
+        }
+
+        // ===== SIDEBAR =====
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function navigateTo(page) {
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.nav-item[onclick*="${page}"]`)?.classList.add('active');
+
+            switch (page) {
+                case 'dashboard': renderDashboard(); break;
+                case 'keys': renderKeys(); break;
+                case 'devices': renderDevices(); break;
+                case 'logs': renderLogs(); break;
+            }
+        }
+
+        // ===== DASHBOARD =====
+        async function renderDashboard() {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>&#128202; Dashboard</h1>
+                    <p>Tổng quan hệ thống License Key</p>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="loading">Đang tải dữ liệu...</div>
+                </div>
+            `;
+
+            try {
+                const res = await apiCall(apiUrl('/api/admin/stats'));
+                if (res.success) {
+                    const stats = res.data;
+                    document.getElementById('statsGrid').innerHTML = `
+                        <div class="stat-card accent-1">
+                            <div class="stat-icon">&#128273;</div>
+                            <div class="stat-value">${stats.totalKeys}</div>
+                            <div class="stat-label">Tổng số Keys</div>
+                        </div>
+                        <div class="stat-card accent-4">
+                            <div class="stat-icon">&#10004;</div>
+                            <div class="stat-value">${stats.activeKeys}</div>
+                            <div class="stat-label">Keys đang hoạt động</div>
+                        </div>
+                        <div class="stat-card accent-3">
+                            <div class="stat-icon">&#128274;</div>
+                            <div class="stat-value">${stats.lockedKeys}</div>
+                            <div class="stat-label">Keys bị khóa</div>
+                        </div>
+                        <div class="stat-card accent-5">
+                            <div class="stat-icon">&#9203;</div>
+                            <div class="stat-value">${stats.expiredKeys}</div>
+                            <div class="stat-label">Keys hết hạn</div>
+                        </div>
+                        <div class="stat-card accent-2">
+                            <div class="stat-icon">&#128187;</div>
+                            <div class="stat-value">${stats.totalDevices}</div>
+                            <div class="stat-label">Thiết bị đã đăng ký</div>
+                        </div>
+                        <div class="stat-card accent-1">
+                            <div class="stat-icon">&#128200;</div>
+                            <div class="stat-value">${stats.loginsToday}</div>
+                            <div class="stat-label">Đăng nhập hôm nay</div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="message message-error">Lỗi tải dữ liệu: ${err.message}</div>
+                `;
+            }
+        }
+
+        // ===== KEYS PAGE =====
+        let keysData = [];
+        let keysFiltered = [];
+
+        async function renderKeys() {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>&#128273; License Keys</h1>
+                    <p>Quản lý tất cả License Key trong hệ thống</p>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <input type="text" id="keySearch" placeholder="Tìm kiếm theo prefix..." oninput="searchKeys()">
+                        </div>
+                        <button class="btn btn-primary" onclick="showCreateKeyModal()">+ Tạo Key mới</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Danh sách License Keys</h3>
+                        <span style="color:var(--text-secondary);font-size:13px;" id="keyCount">0 keys</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Prefix</th>
+                                        <th>Loại</th>
+                                        <th>Hạn dùng</th>
+                                        <th>Thiết bị</th>
+                                        <th>Trạng thái</th>
+                                        <th>Đăng nhập cuối</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="keysTableBody">
+                                    <tr><td colspan="8" class="loading">Đang tải...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            try {
+                const res = await apiCall(apiUrl('/api/admin/keys'));
+                if (res.success) {
+                    keysData = res.data;
+                    keysFiltered = [...keysData];
+                    renderKeysTable();
+                }
+            } catch (err) {
+                document.getElementById('keysTableBody').innerHTML = `
+                    <tr><td colspan="8"><div class="message message-error">${err.message}</div></td></tr>
+                `;
+            }
+        }
+
+        function searchKeys() {
+            const q = document.getElementById('keySearch').value.toLowerCase();
+            if (!q) {
+                keysFiltered = [...keysData];
+            } else {
+                keysFiltered = keysData.filter(k =>
+                    k.key_prefix.toLowerCase().includes(q) ||
+                    String(k.id).includes(q)
+                );
+            }
+            renderKeysTable();
+        }
+
+        function renderKeysTable() {
+            const tbody = document.getElementById('keysTableBody');
+            document.getElementById('keyCount').textContent = `${keysFiltered.length} keys`;
+
+            if (keysFiltered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">&#128465;</div>Không có dữ liệu</div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = keysFiltered.map(k => {
+                const isExpired = k.expires_at && new Date(k.expires_at) < new Date();
+                let statusBadge = '';
+                if (k.is_locked) statusBadge = '<span class="badge badge-danger">&#128274; Locked</span>';
+                else if (!k.is_active) statusBadge = '<span class="badge badge-secondary">Inactive</span>';
+                else if (isExpired) statusBadge = '<span class="badge badge-warning">&#9203; Expired</span>';
+                else statusBadge = '<span class="badge badge-success">&#10004; Active</span>';
+
+                const durationLabel = { permanent: 'Vĩnh viễn', day: 'Ngày', week: 'Tuần', month: 'Tháng', year: 'Năm' };
+                const expiresDisplay = k.expires_at
+                    ? new Date(k.expires_at).toLocaleDateString('vi-VN')
+                    : (k.duration_type === 'permanent' ? 'Vĩnh viễn' : 'N/A');
+
+                return `
+                    <tr>
+                        <td>#${k.id}</td>
+                        <td><strong>${k.key_prefix}</strong></td>
+                        <td>${durationLabel[k.duration_type] || k.duration_type}</td>
+                        <td>${expiresDisplay}</td>
+                        <td>${k.device_count || 0}/${k.max_devices}</td>
+                        <td>${statusBadge}</td>
+                        <td>${k.last_login ? new Date(k.last_login).toLocaleString('vi-VN') : 'Chưa có'}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-sm btn-outline" onclick="viewKey(${k.id})" title="Chi tiết">&#128065;</button>
+                                <button class="btn btn-sm ${k.is_locked ? 'btn-success' : 'btn-warning'}" onclick="toggleLock(${k.id})" title="${k.is_locked ? 'Mở khóa' : 'Khóa'}">
+                                    ${k.is_locked ? '&#128275;' : '&#128274;'}
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="showExtendModal(${k.id})" title="Gia hạn">&#128197;</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteKey(${k.id})" title="Xóa">&#128465;</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ===== KEY ACTIONS =====
+        function showCreateKeyModal() {
+            document.getElementById('modalTitle').textContent = '&#128273; Tạo License Key mới';
+            document.getElementById('modalBody').innerHTML = `
+                <div id="createKeyMessage"></div>
+                <div class="form-group">
+                    <label>Loại thời hạn</label>
+                    <select class="form-input" id="durationType">
+                        <option value="permanent">Vĩnh viễn (Permanent)</option>
+                        <option value="day">Ngày (Day)</option>
+                        <option value="week" selected>Tuần (Week)</option>
+                        <option value="month">Tháng (Month)</option>
+                        <option value="year">Năm (Year)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Số ngày (chỉ áp dụng cho Day/Week/Month/Year)</label>
+                    <input type="number" class="form-input" id="durationDays" value="30" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Số thiết bị tối đa</label>
+                    <input type="number" class="form-input" id="maxDevices" value="3" min="1" max="100">
+                </div>
+                <div id="createdKeyResult" class="hidden">
+                    <label style="display:block;margin-bottom:8px;color:var(--text-secondary);font-size:13px;">Key vừa tạo (sao chép ngay, chỉ hiện 1 lần):</label>
+                    <div class="key-display" id="newKeyDisplay"></div>
+                </div>
+            `;
+            document.getElementById('modalFooter').innerHTML = `
+                <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="createKey()">&#128273; Tạo Key</button>
+            `;
+            openModal();
+        }
+
+        async function createKey() {
+            const durationType = document.getElementById('durationType').value;
+            const durationDays = parseInt(document.getElementById('durationDays').value) || 0;
+            const maxDevices = parseInt(document.getElementById('maxDevices').value) || 3;
+            const msgContainer = document.getElementById('createKeyMessage');
+
+            msgContainer.innerHTML = '';
+
+            try {
+                const res = await apiCall(apiUrl('/api/admin/keys'), {
+                    method: 'POST',
+                    body: JSON.stringify({ durationType, durationDays, maxDevices })
+                });
+
+                if (res.success) {
+                    document.getElementById('newKeyDisplay').textContent = res.data.key;
+                    document.getElementById('createdKeyResult').classList.remove('hidden');
+                    msgContainer.innerHTML = `<div class="message message-success">Key đã được tạo thành công!</div>`;
+                    // Refresh list
+                    const res2 = await apiCall(apiUrl('/api/admin/keys'));
+                    if (res2.success) {
+                        keysData = res2.data;
+                        keysFiltered = [...keysData];
+                        renderKeysTable();
+                    }
+                }
+            } catch (err) {
+                msgContainer.innerHTML = `<div class="message message-error">${err.message}</div>`;
+            }
+        }
+
+        function showExtendModal(keyId) {
+            document.getElementById('modalTitle').textContent = '&#128197; Gia hạn License Key';
+            document.getElementById('modalBody').innerHTML = `
+                <div id="extendMessage"></div>
+                <p style="color:var(--text-secondary);margin-bottom:16px;">Nhập số ngày muốn gia hạn thêm cho Key #${keyId}</p>
+                <div class="form-group">
+                    <label>Số ngày gia hạn</label>
+                    <input type="number" class="form-input" id="extendDays" value="30" min="1">
+                </div>
+            `;
+            document.getElementById('modalFooter').innerHTML = `
+                <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+                <button class="btn btn-success" onclick="extendKey(${keyId})">&#128197; Gia hạn</button>
+            `;
+            openModal();
+        }
+
+        async function extendKey(keyId) {
+            const days = parseInt(document.getElementById('extendDays').value) || 30;
+            const msg = document.getElementById('extendMessage');
+
+            try {
+                const res = await apiCall(apiUrl(`/api/admin/keys/${keyId}/extend`), {
+                    method: 'PATCH',
+                    body: JSON.stringify({ days })
+                });
+
+                if (res.success) {
+                    showToast(`Đã gia hạn Key #${keyId} thêm ${days} ngày`, 'success');
+                    closeModal();
+                    // Refresh
+                    const res2 = await apiCall(apiUrl('/api/admin/keys'));
+                    if (res2.success) {
+                        keysData = res2.data;
+                        keysFiltered = [...keysData];
+                        renderKeysTable();
+                    }
+                }
+            } catch (err) {
+                msg.innerHTML = `<div class="message message-error">${err.message}</div>`;
+            }
+        }
+
+        function viewKey(keyId) {
+            renderKeyDetail(keyId);
+        }
+
+        async function toggleLock(keyId) {
+            try {
+                const res = await apiCall(apiUrl(`/api/admin/keys/${keyId}/lock`), {
+                    method: 'PATCH'
+                });
+
+                if (res.success) {
+                    showToast(res.message, 'success');
+                    // Refresh
+                    const res2 = await apiCall(apiUrl('/api/admin/keys'));
+                    if (res2.success) {
+                        keysData = res2.data;
+                        keysFiltered = [...keysData];
+                        renderKeysTable();
+                    }
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function deleteKey(keyId) {
+            if (!confirm(`Bạn có chắc muốn xóa Key #${keyId}? Hành động này không thể hoàn tác!`)) return;
+
+            try {
+                const res = await apiCall(apiUrl(`/api/admin/keys/${keyId}`), {
+                    method: 'DELETE'
+                });
+
+                if (res.success) {
+                    showToast(`Đã xóa Key #${keyId}`, 'success');
+                    const res2 = await apiCall(apiUrl('/api/admin/keys'));
+                    if (res2.success) {
+                        keysData = res2.data;
+                        keysFiltered = [...keysData];
+                        renderKeysTable();
+                    }
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ===== KEY DETAIL =====
+        async function renderKeyDetail(keyId) {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>&#128065; Chi tiết License Key</h1>
+                    <p>Thông tin chi tiết về Key #${keyId}</p>
+                    <div class="header-actions">
+                        <button class="btn btn-outline" onclick="navigateTo('keys')">&#8592; Quay lại</button>
+                    </div>
+                </div>
+                <div class="loading">Đang tải...</div>
+            `;
+
+            try {
+                const res = await apiCall(apiUrl(`/api/admin/keys/${keyId}`));
+                if (res.success) {
+                    const k = res.data;
+                    const durationLabel = { permanent: 'Vĩnh viễn', day: 'Ngày', week: 'Tuần', month: 'Tháng', year: 'Năm' };
+                    const isExpired = k.expires_at && new Date(k.expires_at) < new Date();
+
+                    let statusBadge = '';
+                    if (k.is_locked) statusBadge = '<span class="badge badge-danger">&#128274; Locked</span>';
+                    else if (!k.is_active) statusBadge = '<span class="badge badge-secondary">Inactive</span>';
+                    else if (isExpired) statusBadge = '<span class="badge badge-warning">&#9203; Expired</span>';
+                    else statusBadge = '<span class="badge badge-success">&#10004; Active</span>';
+
+                    main.innerHTML = `
+                        <div class="page-header">
+                            <h1>&#128065; Chi tiết License Key</h1>
+                            <p>Thông tin chi tiết về Key #${k.id}</p>
+                            <div class="header-actions">
+                                <button class="btn btn-outline" onclick="navigateTo('keys')">&#8592; Quay lại</button>
+                            </div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card accent-1">
+                                <div class="stat-icon">&#128273;</div>
+                                <div class="stat-value" style="font-size:20px;">${k.key_prefix}</div>
+                                <div class="stat-label">Key Prefix</div>
+                            </div>
+                            <div class="stat-card accent-4">
+                                <div class="stat-icon">&#128198;</div>
+                                <div class="stat-value">${durationLabel[k.duration_type] || k.duration_type}</div>
+                                <div class="stat-label">Loại thời hạn</div>
+                            </div>
+                            <div class="stat-card accent-5">
+                                <div class="stat-icon">&#128197;</div>
+                                <div class="stat-value" style="font-size:18px;">${k.expires_at ? new Date(k.expires_at).toLocaleDateString('vi-VN') : 'Vĩnh viễn'}</div>
+                                <div class="stat-label">Hết hạn</div>
+                            </div>
+                            <div class="stat-card accent-2">
+                                <div class="stat-icon">&#128187;</div>
+                                <div class="stat-value">${statusBadge}</div>
+                                <div class="stat-label">Trạng thái</div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="margin-bottom:20px;">
+                            <div class="card-header"><h3>&#128187; Thiết bị đã đăng ký (${k.devices ? k.devices.length : 0})</h3></div>
+                            <div class="card-body">
+                                ${k.devices && k.devices.length > 0 ? `
+                                <div class="table-wrapper">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Device ID</th>
+                                                <th>Tên thiết bị</th>
+                                                <th>Nền tảng</th>
+                                                <th>Đăng nhập cuối</th>
+                                                <th>Ngày tạo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${k.devices.map(d => `
+                                                <tr>
+                                                    <td>${d.device_id}</td>
+                                                    <td>${d.device_name || 'N/A'}</td>
+                                                    <td>${d.platform || 'N/A'}</td>
+                                                    <td>${d.last_login ? new Date(d.last_login).toLocaleString('vi-VN') : 'N/A'}</td>
+                                                    <td>${d.created_at ? new Date(d.created_at).toLocaleString('vi-VN') : 'N/A'}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                ` : '<div class="empty-state"><div class="icon">&#128187;</div>Chưa có thiết bị nào đăng ký</div>'}
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header"><h3>&128196; Lịch sử đăng nhập (50 gần nhất)</h3></div>
+                            <div class="card-body">
+                                ${k.logs && k.logs.length > 0 ? `
+                                <div class="table-wrapper">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Thời gian</th>
+                                                <th>Device ID</th>
+                                                <th>IP</th>
+                                                <th>Trạng thái</th>
+                                                <th>Lý do</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${k.logs.map(l => {
+                                                let badge = l.status === 'success' ? 'badge-success' : l.status === 'failed' ? 'badge-danger' : 'badge-warning';
+                                                let icon = l.status === 'success' ? '&#10004;' : l.status === 'failed' ? '&#10008;' : '&#128274;';
+                                                return `
+                                                    <tr>
+                                                        <td>${new Date(l.created_at).toLocaleString('vi-VN')}</td>
+                                                        <td>${l.device_id || 'N/A'}</td>
+                                                        <td>${l.ip_address || 'N/A'}</td>
+                                                        <td><span class="badge ${badge}">${icon} ${l.status}</span></td>
+                                                        <td>${l.reason || '-'}</td>
+                                                    </tr>
+                                                `;
+                                            }).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                ` : '<div class="empty-state"><div class="icon">&#128196;</div>Chưa có lịch sử đăng nhập</div>'}
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                main.innerHTML = `<div class="message message-error">${err.message}</div>`;
+            }
+        }
+
+        // ===== DEVICES PAGE =====
+        async function renderDevices() {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>&#128187; Devices</h1>
+                    <p>Danh sách thiết bị đã đăng ký License Key</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tất cả thiết bị</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Device ID</th>
+                                        <th>Tên thiết bị</th>
+                                        <th>Nền tảng</th>
+                                        <th>Key Prefix</th>
+                                        <th>Loại Key</th>
+                                        <th>Đăng nhập cuối</th>
+                                        <th>Ngày tạo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="devicesTableBody">
+                                    <tr><td colspan="8" class="loading">Đang tải...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            try {
+                const res = await apiCall(apiUrl('/api/admin/devices'));
+                if (res.success) {
+                    const devices = res.data;
+                    const tbody = document.getElementById('devicesTableBody');
+                    if (devices.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">&#128187;</div>Chưa có thiết bị nào</div></td></tr>`;
+                    } else {
+                        tbody.innerHTML = devices.map(d => `
+                            <tr>
+                                <td>#${d.id}</td>
+                                <td>${d.device_id}</td>
+                                <td>${d.device_name || 'N/A'}</td>
+                                <td>${d.platform || 'N/A'}</td>
+                                <td><strong>${d.key_prefix || 'N/A'}</strong></td>
+                                <td>${d.duration_type || 'N/A'}</td>
+                                <td>${d.last_login ? new Date(d.last_login).toLocaleString('vi-VN') : 'N/A'}</td>
+                                <td>${d.created_at ? new Date(d.created_at).toLocaleString('vi-VN') : 'N/A'}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                document.getElementById('devicesTableBody').innerHTML = `
+                    <tr><td colspan="8"><div class="message message-error">${err.message}</div></td></tr>
+                `;
+            }
+        }
+
+        // ===== LOGS PAGE =====
+        let logPage = 1;
+        let logTotalPages = 1;
+
+        async function renderLogs() {
+            const main = document.getElementById('mainContent');
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>&#128196; Login Logs</h1>
+                    <p>Lịch sử đăng nhập chi tiết</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Logs đăng nhập</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Key Prefix</th>
+                                        <th>Device ID</th>
+                                        <th>IP</th>
+                                        <th>Trạng thái</th>
+                                        <th>Lý do</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody">
+                                    <tr><td colspan="6" class="loading">Đang tải...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="logsPagination"></div>
+                    </div>
+                </div>
+            `;
+
+            await loadLogs();
+        }
+
+        async function loadLogs(page = 1) {
+            logPage = page;
+            const tbody = document.getElementById('logsTableBody');
+
+            try {
+                const res = await apiCall(apiUrl(`/api/admin/logs?page=${page}&limit=20`));
+                if (res.success) {
+                    const logs = res.data;
+                    logTotalPages = res.pagination.totalPages;
+
+                    if (logs.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">&#128196;</div>Chưa có log nào</div></td></tr>`;
+                    } else {
+                        tbody.innerHTML = logs.map(l => {
+                            let badge = l.status === 'success' ? 'badge-success' : l.status === 'failed' ? 'badge-danger' : 'badge-warning';
+                            let icon = l.status === 'success' ? '&#10004;' : l.status === 'failed' ? '&#10008;' : '&#128274;';
+                            return `
+                                <tr>
+                                    <td>${new Date(l.created_at).toLocaleString('vi-VN')}</td>
+                                    <td>${l.key_prefix || 'N/A'}</td>
+                                    <td>${l.device_id || 'N/A'}</td>
+                                    <td>${l.ip_address || 'N/A'}</td>
+                                    <td><span class="badge ${badge}">${icon} ${l.status}</span></td>
+                                    <td>${l.reason || '-'}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+
+                    renderPagination();
+                }
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="message message-error">${err.message}</div></td></tr>`;
+            }
+        }
+
+        function renderPagination() {
+            const container = document.getElementById('logsPagination');
+            if (logTotalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button onclick="loadLogs(1)" ${logPage <= 1 ? 'disabled' : ''}>&#171;</button>
+                <button onclick="loadLogs(${logPage - 1})" ${logPage <= 1 ? 'disabled' : ''}>&#8249;</button>
+                <span class="info">Trang ${logPage} / ${logTotalPages}</span>
+                <button onclick="loadLogs(${logPage + 1})" ${logPage >= logTotalPages ? 'disabled' : ''}>&#8250;</button>
+                <button onclick="loadLogs(${logTotalPages})" ${logPage >= logTotalPages ? 'disabled' : ''}>&#187;</button>
+            `;
+            container.innerHTML = html;
+        }
+
+        // ===== MODAL =====
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Close modal on overlay click
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ===== INIT =====
+        async function init() {
+            if (adminToken) {
+                try {
+                    // Verify token by calling stats
+                    const res = await apiCall(apiUrl('/api/admin/stats'));
+                    if (res.success) {
+                        showLogin();
+                        return;
+                    }
+                } catch (e) {
+                    // Token invalid
+                }
+            }
+            // Show login page
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        init();
+    </script>
+</body>
+</html>

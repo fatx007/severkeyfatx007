@@ -1,0 +1,10 @@
+Created new in-memory database
+Database initialized successfully
+Default admin account created: admin / admin123
+==================================================
+License Key Authentication System
+==================================================
+Server running on port 3000
+Admin dashboard: http://localhost:3000/admin
+API health: http://localhost:3000/api/health
+==================================================
